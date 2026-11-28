@@ -295,6 +295,45 @@ class hddm(Generic[T]):
                 f"Could not report final progress: {_error_description(display_error)}"
             )
 
+    def _large_frame(
+        self, size: os.terminal_size, desc: str, suffix: str, encoding: str | None
+    ) -> str | None:
+        from ._letters import large_header
+
+        theme = self._theme
+        assert theme is not None and self._total
+        available = size.columns - 1
+        if not self._output.cursor_motion or not theme._fits(available, size.lines):
+            return None
+        header = large_header(
+            desc,
+            suffix,
+            theme._glyph_rows,
+            theme._width,
+            available,
+            size.lines - theme._height,
+            cell_height=theme._cell_height,
+            color=self._output.color,
+        )
+        if header is None:
+            return None
+        bar = render_bar(
+            self._completed,
+            self._total,
+            available,
+            theme,
+            height=size.lines - len(header),
+        )
+        frame = "\n".join((*header, bar))
+        if not self._output.color:
+            frame = strip_colors(frame)
+        if encoding:
+            try:
+                frame.encode(encoding)
+            except UnicodeEncodeError:
+                return None
+        return frame
+
     def _render(self, *, failed: bool = False) -> None:
         if self._output.mode == "off":
             return
@@ -311,9 +350,15 @@ class hddm(Generic[T]):
             suffix += " failed"
         desc = self._desc
         encoding = getattr(self._output.stream, "encoding", None)
+        large = self._theme.frame == "large"
+        if size is not None and large and self._total:
+            frame = self._large_frame(size, desc, suffix, encoding)
+            if frame is not None:
+                self._output.write(frame, size)
+                return
         if encoding and self._output.mode != "notebook":
-            # A single emoji can expand into multiple replacement characters.
-            # Measure the label as the output stream will actually display it.
+            # Measure the literal label as the stream will display it. Art labels
+            # above may replace a Unicode character with an ASCII drawing.
             desc = desc.encode(encoding, errors="replace").decode(encoding)
         remaining = None
         if size is not None:
@@ -332,7 +377,12 @@ class hddm(Generic[T]):
             if size is not None:
                 height = size.lines if self._output.cursor_motion else 1
             bar = render_bar(
-                self._completed, self._total, remaining, self._theme, height=height
+                self._completed,
+                self._total,
+                remaining,
+                self._theme,
+                height=height,
+                ascii_only=large and size is not None,
             )
             if not self._output.color:
                 bar = strip_colors(bar)

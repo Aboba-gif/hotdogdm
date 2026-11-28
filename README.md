@@ -14,7 +14,7 @@
 
 **hotdogdm** is a Python progress bar for the terminal and Jupyter. Each 🌭 marks another 10% of the work. At 37%, the bar shows three hot dogs and `37%`.
 
-[API reference](docs/api.md) · [Examples](examples/) · [Contributing](CONTRIBUTING.md)
+[API reference](docs/api.md) · [ASCII themes](#themes) · [Examples](examples/) · [Contributing](CONTRIBUTING.md)
 
 ![hotdogdm training progress from 0% to 100%](assets/hotdogdm-progress.gif)
 
@@ -65,18 +65,20 @@ empty = "."
 
 Pass `config="progress.toml"` to `hddm()` or set `HOTDOGDM_CONFIG` to the file path. For ASCII art, paste one drawing into `filled` and another into `empty`. The ten cells sit side by side and redraw in place. There is no fixed height limit. The terminal switches to a compact bar when the artwork does not fit.
 
-The `hotdog_stand` example draws each hot dog with colored `@`, `#` and `%` characters. Each cell is 40 columns wide and 24 rows tall. A terminal with 408 columns can show all ten cells and the percentage through 100% without a label.
+The `hotdog_stand` example draws each hot dog with colored `@`, `#` and `%` characters. At 37%, three hot dogs and seven white dots sit between tall brackets. Change the drawing in `filled` and the large frame sizes the dots, spacing and lettering to match.
 
-<img src="assets/hotdog-stand.png" width="240" alt="One filled cell, a curved hot dog with a red sausage and a yellow mustard zigzag drawn in ASCII">
+[![Training from 0% to 100% with ASCII hot dogs, pending dots and large lettering](assets/hotdog-stand-training.gif)](assets/hotdog-stand-training.gif)
 
-[Watch all ten cells fill in a terminal](assets/hotdog-stand-progress.gif)
+[Still frame at 37%](assets/hotdog-stand-37.png) · [One hot dog at full size](assets/hotdog-stand.png)
 
-Save the [example config](examples/themes.toml) as `themes.toml` in your working directory.
+The 40-column, 24-row hot dog uses a terminal at least 431 columns wide and 31 rows tall for the full seven-row header. At 25 rows the hot dogs still fit with a one-line label and percentage.
+
+The large frame is available in the GitHub development version. From a checkout, run `python -m pip install .` and load the [example config](examples/themes.toml).
 
 ```python
 from hotdogdm import hddm
 
-with hddm(total=100, theme="hotdog_stand", config="themes.toml") as bar:
+with hddm(total=100, desc="Training", theme="hotdog_stand", config="examples/themes.toml") as bar:
     bar.update(37)
 ```
 

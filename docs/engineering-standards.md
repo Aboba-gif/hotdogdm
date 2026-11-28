@@ -15,6 +15,12 @@ During review, check whether the counter's name conveys its unit and whether a b
 
 ISO/IEC/IEEE 29148:2018 covers requirements engineering, ISO/IEC 25010:2023 provides a product quality model, and ISO/IEC/IEEE 42010:2022 covers architecture descriptions. For a significant design decision, describe the use case, record the alternatives, and identify a measurement that could test the assumptions behind the choice. [29148](https://standards.ieee.org/ieee/29148/6937/) · [25010](https://www.iso.org/standard/78176.html) · [42010](https://standards.ieee.org/ieee/42010/6846/)
 
+## Terminal layout
+
+Theme construction validates the artwork, measures its terminal width and prepares the cell rows. A refresh selects how many cells to fill and how much room is available for lettering. The output object owns cursor movement and clears the previous frame on resize. These boundaries let a theme change the appearance of a distributed job without changing its counter or when ranks communicate.
+
+Each header character has its own drawing and width. User-supplied drawings can come from TOML or from a font renderer such as pyfiglet. Terminal columns are measured with `wcwidth`, including wide characters and multi-codepoint graphemes. [pyfiglet](https://github.com/pwaller/pyfiglet) · [wcwidth public API](https://wcwidth.readthedocs.io/en/latest/api.html)
+
 ## Distributed progress
 
 1. **Calculate the job-wide percentage.** For disjoint shares measured in the same units and a known positive total, the percentage is `100 × Σ completed / Σ assigned`. If the application supplies one total for the entire job, use it directly as the denominator. When one process finishes 10 of 10 units and another has finished 0 of 90, the job is 10% complete. An unknown total can be displayed as a count. For whole percentages, reserve 100% for completion of all the work being counted.

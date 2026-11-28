@@ -26,6 +26,7 @@ empty = '''
 # https://ghostpixxells.itch.io/pixelfood
 # Each filled cell uses 40 columns and 24 rows of bold, RGB-colored ASCII.
 [themes.hotdog_stand]
+frame = "large"
 filled = """
                         \u001b[1;38;2;66;0;0m@@\u001b[38;2;108;18;0m@@\u001b[38;2;66;0;0m@@@@\u001b[0m
                     \u001b[1;38;2;66;0;0m@@\u001b[38;2;108;18;0m@@\u001b[38;2;228;160;57m##\u001b[38;2;66;0;0m@@\u001b[38;2;150;23;21m##\u001b[38;2;196;58;22m%%\u001b[38;2;66;0;0m@@\u001b[0m
@@ -52,4 +53,4 @@ filled = """
       \u001b[1;38;2;66;0;0m@@@@\u001b[38;2;228;160;57m####\u001b[38;2;208;123;33m##\u001b[38;2;158;78;15m@@@@@@\u001b[38;2;66;0;0m@@\u001b[0m
           \u001b[1;38;2;66;0;0m@@@@@@@@@@@@\u001b[0m
 """
-empty = " "
+# Omit empty to size the pending dots to the artwork.

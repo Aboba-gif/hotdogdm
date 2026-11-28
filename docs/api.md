@@ -13,7 +13,7 @@ hddm(iterable=None, *, total=None, desc="", theme=None, config=None,
 | --- | --- |
 | `iterable` | The items to iterate over. Omit this for manual counting. |
 | `total` | The total number of work units. Defaults to `len(iterable)` when a length is available. |
-| `desc` | A label to the left of the bar. |
+| `desc` | A task label. The large terminal frame puts it above the bar. |
 | `theme` | A theme name or a `Theme` instance. Built-in names are `hotdog`, `beer`, and `ascii`. |
 | `config` | Path to a TOML theme file. When omitted, hotdogdm uses `HOTDOGDM_CONFIG` if set. |
 | `stream` | The output text stream. Terminal output defaults to `sys.stderr`. |
@@ -46,6 +46,58 @@ with hddm(total=100, theme=Theme(filled=art, empty=" ")) as bar:
 ```
 
 For TOML, use triple single quotes for plain ASCII art with backslashes. To include terminal colors, use triple double quotes and spell the escape character as `\u001b`. Standard, bright, 256-color and RGB foreground and background colors are supported, as are bold and normal intensity. The loader rejects cursor commands and other terminal controls. Set `NO_COLOR=1` to keep the drawing in plain text. Jupyter also displays the plain drawing. [Examples](../examples/themes.toml)
+
+### Large frames and lettering
+
+In the development version, set `frame = "large"` and supply one drawing in `filled`. Its dimensions in terminal columns and rows set the size of the brackets, the gaps between cells, the white pending markers and the header. The task label sits above the left edge and the exact percentage above the right. When space is tight the terminal tries smaller lettering before switching to a compact progress bar. Logs keep the task label and percentage as ordinary text.
+
+To replace the automatic markers, supply a drawing in `empty`. You can also supply `left` and `right` artwork for the two borders. A single-line border repeats down the side. A multiline border is centered vertically. Each entry under `glyphs` supplies the artwork for one character, including digits and the percent sign. Leading spaces are part of the drawing. If the font lacks a character in the task label, the terminal can display that label as ordinary text.
+
+For example, 6-row cell art gets a one-line heading, 12-row art gets five-row letters, and 24- and 48-row cells get seven- and fourteen-row letters when space permits. Custom glyphs grow in whole steps from the size supplied. Characters whose marks or color changes cannot be repeated intact keep their original size.
+
+```toml
+[themes.scoreboard]
+frame = "large"
+filled = '''
+   .  .
+  .  .
+ .----.
+ |####|))
+ |####|))
+ |####|'
+ '----'
+'''
+empty = "."
+left = "|"
+right = "|"
+
+[themes.scoreboard.glyphs]
+"7" = '''
+#####
+   ##
+  ##
+ ##
+##
+'''
+```
+
+You can also supply characters from a font you already use with pyfiglet. Build the glyphs once and select the theme when opening the bar.
+
+```python
+from dataclasses import replace
+
+from hotdogdm import Theme, hddm
+from pyfiglet import Figlet
+
+font = Figlet(font="standard")
+glyphs = {ch: font.renderText(ch) for ch in set("Training0123456789%")}
+theme = replace(Theme.load("examples/themes.toml", name="hotdog_stand"), glyphs=glyphs)
+
+with hddm(total=100, desc="Training", theme=theme) as bar:
+    bar.update(37)
+```
+
+This example uses the optional `pyfiglet` package. The built-in font ships with hotdogdm. [pyfiglet](https://github.com/pwaller/pyfiglet)
 
 ## mpi_progress
 

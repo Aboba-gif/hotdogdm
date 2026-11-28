@@ -6,14 +6,49 @@ import os
 import re
 import tomllib
 import unicodedata
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
+from functools import partial
 from itertools import islice
 from pathlib import Path
+from types import MappingProxyType
+from typing import Literal, TypedDict, TypeVar
 
 from wcwidth import wcswidth
 
 _SGR = re.compile(r"\x1b\[([0-9;]*)m")
 _RESET = "\x1b[0m"
+_WHITE = "\x1b[97m"
+_DEFAULT_EMPTY = "▫️"
+_Value = TypeVar("_Value", str, tuple[str, ...])
+
+
+class _LegacyThemeState(TypedDict):
+    filled: str
+    empty: str
+
+
+class _GlyphMap(Mapping[str, _Value]):
+    """A read-only snapshot that dataclasses.asdict can export to an ordinary dict."""
+
+    def __init__(self, snapshot: dict[str, _Value]) -> None:
+        self._values: Mapping[str, _Value] = MappingProxyType(snapshot)
+
+    def __getitem__(self, key: str) -> _Value:
+        return self._values[key]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._values)
+
+    def __len__(self) -> int:
+        return len(self._values)
+
+    def __repr__(self) -> str:
+        return repr(dict(self))
+
+    def __deepcopy__(self, memo: dict[int, object]) -> dict[str, _Value]:
+        # Values are strings or tuples of strings, so copying the table suffices.
+        return dict(self)
 
 
 def strip_colors(text: str) -> str:
@@ -55,7 +90,50 @@ def _apply_colors(parameters: str, active: dict[int, str]) -> None:
             raise ValueError(f"unsupported ANSI color code {code}")
 
 
-def _cell_rows(text: str, name: str) -> list[tuple[str, int]]:
+@dataclass(frozen=True)
+class _Art:
+    rows: tuple[str, ...]
+    width: int
+
+    def pad(
+        self, width: int, height: int, top: int, *, center: bool = False
+    ) -> tuple[str, ...]:
+        blank = (" " * width,)
+        extra = width - self.width
+        left = extra // 2 if center else 0
+        middle = tuple(" " * left + row + " " * (extra - left) for row in self.rows)
+        return blank * top + middle + blank * (height - len(middle) - top)
+
+
+@dataclass(frozen=True)
+class _CellSize:
+    width: int
+    height: int
+
+    @property
+    def gap(self) -> int:
+        return max(1, (self.width + 10) // 20)
+
+    def empty_marker(self) -> _Art:
+        # A typical terminal row is about twice as tall as a column is wide.
+        max_width = max(1, (self.width + 2) // 5)
+        max_height = max(1, (self.height + 3) // 6)
+        height = min(max_height, (max_width + 1) // 2)
+        width = min(max_width, 2 * height)
+        side = max(1, (width + 4) // 8)
+        edge = max(1, (height + 2) // 4)
+        cap = "#" * width
+        inner = "#" * side + " " * (width - 2 * side) + "#" * side
+        rows = tuple(
+            _WHITE
+            + (cap if min(i, height - 1 - i) < edge or width < 3 else inner)
+            + _RESET
+            for i in range(height)
+        )
+        return _Art(rows, width)
+
+
+def _cell_rows(text: str, name: str) -> _Art:
     if not isinstance(text, str):
         raise ValueError(f"{name} must be a string")
     rows = []
@@ -75,34 +153,128 @@ def _cell_rows(text: str, name: str) -> list[tuple[str, int]]:
         for match in _SGR.finditer(line):
             _apply_colors(match[1], active)
         rows.append((prefix + line + (_RESET if active else ""), width))
-    if not any(width for _, width in rows):
+    max_width = max(width for _, width in rows)
+    if not max_width:
         raise ValueError(f"{name} must occupy at least one terminal column")
-    return rows
+    return _Art(tuple(row + " " * (max_width - w) for row, w in rows), max_width)
+
+
+def _frame_side(
+    art: _Art | None, height: int, size: _CellSize | None, *, left: bool
+) -> _Art:
+    if size is None:
+        return _Art((("[" if left else "]"),) * height, 1)
+    if art is not None:
+        if len(art.rows) == 1:
+            return _Art(art.rows * height, art.width)
+        top = (height - len(art.rows)) // 2
+        return _Art(art.pad(art.width, height, top), art.width)
+    width = max(2, min((size.width * 3 + 10) // 20, (size.height + 2) // 4))
+    stroke = max(1, (width + 1) // 3)
+    cap = _WHITE + "#" * width + _RESET
+    stem = _WHITE + "#" * stroke + _RESET
+    gap = " " * (width - stroke)
+    middle = stem + gap if left else gap + stem
+    ends = (cap,) * stroke
+    return _Art(ends + (middle,) * (height - 2 * stroke) + ends, width)
 
 
 @dataclass(frozen=True)
 class Theme:
-    """Artwork for one filled cell and one empty cell, each one or more lines."""
+    """Artwork for two cell states, with an optional large ASCII frame."""
 
     filled: str = "🌭"
-    empty: str = "▫️"
-    _rows: tuple[tuple[str, str], ...] = field(init=False, repr=False, compare=False)
+    empty: str = _DEFAULT_EMPTY
+    frame: Literal["plain", "large"] = field(default="plain", kw_only=True)
+    left: str | None = field(default=None, kw_only=True)
+    right: str | None = field(default=None, kw_only=True)
+    glyphs: Mapping[str, str] = field(default_factory=dict, kw_only=True, hash=False)
+    _rows: tuple[tuple[str, str, str, str], ...] = field(
+        init=False, repr=False, compare=False
+    )
     _width: int = field(init=False, repr=False, compare=False)
+    _cell_height: int = field(init=False, repr=False, compare=False)
+    _gap: str = field(init=False, repr=False, compare=False)
+    _glyph_rows: Mapping[str, tuple[str, ...]] = field(
+        init=False, repr=False, compare=False
+    )
 
     def __post_init__(self) -> None:
+        if self.frame not in ("plain", "large"):
+            raise ValueError("frame must be 'plain' or 'large'")
+        if not isinstance(self.glyphs, Mapping):
+            raise ValueError("glyphs must map individual characters to artwork")
+        glyphs = dict(self.glyphs)
+        glyph_rows = {}
+        for char, art in glyphs.items():
+            if not isinstance(char, str) or len(char) != 1 or wcswidth(char) <= 0:
+                raise ValueError("each glyph key must be one printable character")
+            glyph_rows[char] = _cell_rows(art, f"glyphs[{char!r}]").rows
+        object.__setattr__(self, "glyphs", _GlyphMap(glyphs))
+        object.__setattr__(self, "_glyph_rows", _GlyphMap(glyph_rows))
+
         filled = _cell_rows(self.filled, "filled")
-        empty = _cell_rows(self.empty, "empty")
-        width = max(size for _, size in filled + empty)
-        height = max(len(filled), len(empty))
-
-        def pad(rows: list[tuple[str, int]]) -> list[str]:
-            padded = [line + " " * (width - size) for line, size in rows]
-            return padded + [" " * width] * (height - len(rows))
-
-        object.__setattr__(
-            self, "_rows", tuple(zip(pad(filled), pad(empty), strict=True))
+        large = self.frame == "large"
+        empty = (
+            _CellSize(filled.width, len(filled.rows)).empty_marker()
+            if large and self.empty == _DEFAULT_EMPTY
+            else _cell_rows(self.empty, "empty")
         )
-        object.__setattr__(self, "_width", 2 + 10 * width)
+        left = None if self.left is None else _cell_rows(self.left, "left")
+        right = None if self.right is None else _cell_rows(self.right, "right")
+        if not large and (left is not None or right is not None):
+            raise ValueError("custom borders require frame='large'")
+        width = max(filled.width, empty.width)
+        cell_height = max(len(filled.rows), len(empty.rows))
+        height = max(
+            cell_height,
+            len(left.rows) if left else 0,
+            len(right.rows) if right else 0,
+            3 if large and (left is None or right is None) else 1,
+        )
+        size = _CellSize(width, cell_height) if large else None
+        left = _frame_side(left, height, size, left=True)
+        right = _frame_side(right, height, size, left=False)
+        filled_top = (height - len(filled.rows)) // 2 if large else 0
+        empty_top = (height - len(empty.rows)) // 2 if large else 0
+        rows = zip(
+            left.rows,
+            filled.pad(width, height, filled_top, center=large),
+            empty.pad(width, height, empty_top, center=large),
+            right.rows,
+            strict=True,
+        )
+        object.__setattr__(self, "_rows", tuple(rows))
+        gap = " " * size.gap if size else ""
+        object.__setattr__(self, "_gap", gap)
+        object.__setattr__(self, "_cell_height", cell_height)
+        object.__setattr__(
+            self, "_width", left.width + 10 * width + 9 * len(gap) + right.width
+        )
+
+    def __reduce__(self) -> tuple[Callable[..., Theme], tuple[str, str]]:
+        # Rebuild the validated, read-only mappings when a worker unpickles a theme.
+        factory = partial(
+            type(self),
+            frame=self.frame,
+            left=self.left,
+            right=self.right,
+            glyphs=dict(self.glyphs),
+        )
+        return factory, (self.filled, self.empty)
+
+    def __setstate__(self, state: _LegacyThemeState) -> None:
+        # v0.2.0 pickles stored the old row layout. Rebuild it from the original art.
+        Theme.__init__(self, state["filled"], state["empty"])
+
+    @property
+    def _height(self) -> int:
+        return len(self._rows)
+
+    def _fits(self, width: int | None, height: int | None) -> bool:
+        return (width is None or self._width <= width) and (
+            height is None or self._height <= height
+        )
 
     @classmethod
     def load(cls, path: str | Path, *, name: str | None = None) -> Theme:
@@ -119,9 +291,15 @@ class Theme:
         if selected not in themes:
             return _builtin_theme(selected)
         cells = themes[selected]
-        if not isinstance(cells, dict) or set(cells) != {"filled", "empty"}:
-            raise ValueError(f"themes.{selected} must define exactly filled and empty")
-        return cls(filled=cells["filled"], empty=cells["empty"])
+        required = {"filled", "empty"}
+        allowed = required | {"frame", "glyphs", "left", "right"}
+        if isinstance(cells, dict) and cells.get("frame") == "large":
+            required = {"filled"}
+        if not isinstance(cells, dict) or not required <= cells.keys() <= allowed:
+            raise ValueError(
+                f"invalid theme options in themes.{selected} (empty is optional for large frames)"
+            )
+        return cls(**cells)
 
 
 _BUILTINS = {
@@ -163,13 +341,10 @@ def render_bar(
     """Render ten cells within the given columns. Return empty text below 12 columns."""
     if width is not None and width < 12:
         return ""
-    if (
-        ascii_only
-        or (width is not None and width < theme._width)
-        or (height is not None and len(theme._rows) > height)
-    ):
+    if ascii_only or not theme._fits(width, height):
         theme = _BUILTINS["ascii"]
     full = min(10, max(0, done * 10 // total)) if total else 10
     return "\n".join(
-        "[" + filled * full + empty * (10 - full) + "]" for filled, empty in theme._rows
+        left + theme._gap.join((filled,) * full + (empty,) * (10 - full)) + right
+        for left, filled, empty, right in theme._rows
     )
