@@ -4,9 +4,9 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hotdogdm"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Ten-cell progress bars for Python loops and distributed MPI jobs"
-readme = "README.md"
+readme = "docs/pypi.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
@@ -22,6 +22,11 @@ dependencies = [
 
 [project.optional-dependencies]
 mpi = ["mpi4py>=4"]
+
+[project.urls]
+Source = "https://github.com/Aboba-gif/hotdogdm"
+Documentation = "https://github.com/Aboba-gif/hotdogdm/blob/main/docs/api.md"
+Issues = "https://github.com/Aboba-gif/hotdogdm/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/hotdogdm"]
