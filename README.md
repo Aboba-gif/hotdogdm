@@ -65,7 +65,20 @@ empty = "."
 
 Pass `config="progress.toml"` to `hddm()` or set `HOTDOGDM_CONFIG` to the file path. For ASCII art, paste one drawing into `filled` and another into `empty`. The ten cells sit side by side and redraw in place. There is no fixed height limit. The terminal switches to a compact bar when the artwork does not fit.
 
-The examples include a three-row `arcade` theme and a six-row `hotdog_stand` with ANSI colors. [Example themes](examples/themes.toml) · [Using an existing artwork file](docs/api.md#theme)
+The `hotdog_stand` example draws each hot dog with colored `@`, `#` and `%` characters. Each cell is 40 columns wide and 24 rows tall. A terminal with 408 columns can show all ten cells and the percentage through 100% without a label.
+
+<img src="assets/hotdog-stand.png" width="240" alt="One filled cell, a curved hot dog with a red sausage and a yellow mustard zigzag drawn in ASCII">
+
+Save the [example config](examples/themes.toml) as `themes.toml` in your working directory.
+
+```python
+from hotdogdm import hddm
+
+with hddm(total=100, theme="hotdog_stand", config="themes.toml") as bar:
+    bar.update(37)
+```
+
+Hot dog artwork adapted from *Free Pixel Foods* by ghostpixxells, released under CC0. [Original artwork](https://ghostpixxells.itch.io/pixelfood) · [Using an existing artwork file](docs/api.md#theme)
 
 ## MPI
 

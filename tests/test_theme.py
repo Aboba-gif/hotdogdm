@@ -6,10 +6,27 @@ from unittest.mock import patch
 
 from wcwidth import wcswidth
 
-from hotdogdm._theme import Theme, render_bar, resolve_theme
+from hotdogdm._theme import Theme, render_bar, resolve_theme, strip_colors
 
 
 class ThemeTests(unittest.TestCase):
+    def test_hotdog_stand_example_fits_a_wide_terminal(self):
+        path = Path(__file__).resolve().parents[1] / "examples" / "themes.toml"
+        theme = Theme.load(path, name="hotdog_stand")
+        artwork = strip_colors(theme.filled).splitlines()
+        width = max(map(len, artwork))
+        self.assertGreater(len(artwork), 1)
+        for percent, filled in ((37, 3), (100, 10)):
+            with self.subTest(percent=percent):
+                frame = render_bar(percent, 100, 402, theme, height=24)
+                self.assertIn("\x1b[", frame)
+                expected = [
+                    "[" + row.ljust(width) * filled + " " * width * (10 - filled) + "]"
+                    for row in artwork
+                ]
+                self.assertEqual(strip_colors(frame).splitlines(), expected)
+        self.assertEqual(render_bar(37, 100, 80, theme), "[###.......]")
+
     def test_hotdogs_represent_full_tenths(self):
         expected = "[" + "🌭" * 3 + "▫️" * 7 + "]"
         self.assertEqual(render_bar(37, 100, 22, Theme()), expected)
