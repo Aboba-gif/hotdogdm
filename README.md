@@ -50,7 +50,6 @@ for _ in hddm(
     range(100),
     desc="Training",
     theme="hotdog_stand",
-    config="examples/themes.toml",
     mininterval=0,
 ):
     sleep(0.06)
@@ -60,17 +59,9 @@ for _ in hddm(
 
 [Still frame at 37%](assets/hotdog-stand-37.png) · [One hot dog at full size](assets/hotdog-stand.png)
 
-The full-size demo needs **431 columns and 31 rows**. On Linux or WSL, `stty size` prints rows first, then columns. [Layout and sizing](docs/api.md#large-frames-and-lettering)
+The full-size demo needs **431 columns and 31 rows**. In an 80 × 24 terminal, the same code shows a single line such as `Training [###.......] 37%`. On Linux or WSL, `stty size` prints rows first, then columns. [Layout and sizing](docs/api.md#large-frames-and-lettering)
 
-This example uses the GitHub development version. Install it from source, then run the Python code from the same directory. [Theme file](examples/themes.toml)
-
-```sh
-git clone https://github.com/Aboba-gif/hotdogdm.git
-cd hotdogdm
-python -m pip install .
-```
-
-Hot dog artwork adapted from *Free Pixel Foods* by ghostpixxells (CC0). [Original artwork](https://ghostpixxells.itch.io/pixelfood)
+To customize the drawing, copy the [hotdog_stand theme](src/hotdogdm/hotdog_stand.toml) and pass the file path with `config=`. Hot dog artwork adapted from *Free Pixel Foods* by ghostpixxells (CC0). [Original artwork](https://ghostpixxells.itch.io/pixelfood)
 
 ## Manual updates
 

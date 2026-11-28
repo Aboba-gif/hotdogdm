@@ -23,9 +23,11 @@ class SlottedTheme(Theme):
 
 
 class ThemeTests(unittest.TestCase):
-    def test_hotdog_stand_example_fits_a_wide_terminal(self):
+    def test_builtin_hotdog_stand_fits_a_wide_terminal(self):
         path = Path(__file__).resolve().parents[1] / "examples" / "themes.toml"
-        theme = Theme.load(path, name="hotdog_stand")
+        theme = resolve_theme("hotdog_stand")
+        self.assertIs(Theme.load(path, name="hotdog_stand"), theme)
+        self.assertIn("\x1b[1;38;2;", theme.filled)
         artwork = strip_colors(theme.filled).splitlines()
         width = max(map(wcswidth, artwork))
         self.assertEqual(theme.frame, "large")
@@ -48,6 +50,16 @@ class ThemeTests(unittest.TestCase):
                     )
                     self.assertEqual(row, left + cells + right)
         self.assertEqual(render_bar(37, 100, 80, theme), "[###.......]")
+
+    def test_config_can_override_builtin_hotdog_stand(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "themes.toml"
+            path.write_text(
+                '[hotdogdm]\ntheme = "hotdog_stand"\n'
+                '[themes.hotdog_stand]\nfilled = "X"\nempty = "-"\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(resolve_theme(config=path), Theme("X", "-"))
 
     def test_large_frame_fits_by_visible_columns_and_rows(self):
         theme = Theme("界", ".", frame="large")
