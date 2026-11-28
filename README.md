@@ -14,7 +14,7 @@
 
 **hotdogdm** is a Python progress bar for the terminal and Jupyter. Each 🌭 marks another 10% of the work. At 37%, the bar shows three hot dogs and `37%`.
 
-[API reference](docs/api.md) · [ASCII themes](#themes) · [Examples](examples/) · [Contributing](CONTRIBUTING.md)
+[API reference](docs/api.md) · [Giant ASCII hot dogs](#giant-ascii-hot-dogs) · [Examples](examples/) · [Contributing](CONTRIBUTING.md)
 
 ![hotdogdm training progress from 0% to 100%](assets/hotdogdm-progress.gif)
 
@@ -65,13 +65,15 @@ empty = "."
 
 Pass `config="progress.toml"` to `hddm()` or set `HOTDOGDM_CONFIG` to the file path. For ASCII art, paste one drawing into `filled` and another into `empty`. The ten cells sit side by side and redraw in place. There is no fixed height limit. The terminal switches to a compact bar when the artwork does not fit.
 
-The `hotdog_stand` example draws each hot dog with colored `@`, `#` and `%` characters. At 37%, three hot dogs and seven white dots sit between tall brackets. Change the drawing in `filled` and the large frame sizes the dots, spacing and lettering to match.
+### Giant ASCII hot dogs
+
+Got a 4K or ultrawide monitor and a soft spot for ASCII art? With `hotdog_stand`, ten giant hot dogs appear in your terminal, one by one, while your code runs.
 
 [![Training from 0% to 100%, one percent per frame](assets/hotdog-stand-training-smooth.gif)](assets/hotdog-stand-training-smooth.gif)
 
 [Still frame at 37%](assets/hotdog-stand-37.png) · [One hot dog at full size](assets/hotdog-stand.png)
 
-The 40-column, 24-row hot dog uses a terminal at least 431 columns wide and 31 rows tall for the full seven-row header. At 25 rows the hot dogs still fit with a one-line label and percentage.
+The demo uses **431 columns × 31 rows**. With 8 × 16 pixel character cells, that takes 3448 × 496 pixels inside the terminal window. On Linux or WSL, `stty size` prints rows first, then columns. For a smaller window, use a smaller drawing in `filled`. The dots, brackets and lettering scale to match.
 
 The large frame is available in the GitHub development version. From a checkout, run `python -m pip install .` and load the [example config](examples/themes.toml).
 
