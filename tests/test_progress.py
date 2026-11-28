@@ -167,7 +167,7 @@ class ProgressTests(unittest.TestCase):
     def test_ascii_stream_can_render_a_unicode_theme(self):
         raw = io.BytesIO()
         stream = io.TextIOWrapper(raw, encoding="ascii")
-        with hddm(total=4, stream=stream, mode="terminal", desc="тест") as bar:
+        with hddm(total=4, stream=stream, mode="terminal", desc="①②③④") as bar:
             bar.update(2)
         self.assertIn(b"???? [#####.....] 50%", raw.getvalue())
 

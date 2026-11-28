@@ -1,5 +1,5 @@
-# Сообщить об уязвимости
+# Reporting a security vulnerability
 
-Если в разделе **Security** репозитория есть кнопка **Report a vulnerability**, отправьте сообщение через неё. Если кнопки нет, откройте issue с просьбой указать закрытый канал связи. Технические подробности передайте по этому каналу. [Приватные сообщения об уязвимостях на GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)
+If the repository's **Security** tab has a **Report a vulnerability** button, use it to submit your report. If the button is unavailable, open an issue asking how to contact the maintainers privately. Share the technical details through that private channel. [GitHub's guide to private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)
 
-В приватном сообщении укажите версию hotdogdm, затронутую возможность, условия проявления и последствия. Если прилагаете журнал или файл конфигурации, замените токены, адреса внутренних узлов и персональные данные вымышленными значениями.
+In your private report, include the hotdogdm version, the affected feature, the conditions that trigger the issue, and its impact. Replace tokens, internal host addresses, and personal information in logs or configuration files with dummy values before sharing them.

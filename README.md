@@ -12,35 +12,34 @@
 [![parallel: MPI](assets/badges/mpi.svg)](#mpi)
 [![license: BSD-3-Clause](assets/badges/license.svg)](LICENSE)
 
-**hotdogdm** показывает прогресс Python-цикла в терминале и Jupyter. Один 🌭 за каждые 10 %, целый процент справа.
+**hotdogdm** is a Python progress bar for the terminal and Jupyter. Each 🌭 marks another 10% of the work. At 37%, the bar shows three hot dogs and `37%`.
 
-[Справочник API](docs/api.md) · [Примеры](examples/) · [Участие в разработке](CONTRIBUTING.md)
+[API reference](docs/api.md) · [Examples](examples/) · [Contributing](CONTRIBUTING.md)
 
-```text
-Загрузка [🌭🌭🌭▫️▫️▫️▫️▫️▫️▫️] 37%
-```
+![hotdogdm training progress from 0% to 100%](assets/hotdogdm-progress.gif)
 
 ```python
 from time import sleep
+
 from hotdogdm import hddm
 
-for _ in hddm(range(100), desc="Загрузка"):
+for _ in hddm(range(100), desc="Training"):
     sleep(0.02)
 ```
 
-В терминале шкала обновляется на месте, в Jupyter — в одной области вывода. Терминальный вывод идёт в `stderr`. При перенаправлении в файл там будут обычные строки с процентами.
+The bar updates in place in a terminal or a Jupyter cell. Terminal output goes to `stderr`. Redirect it to a file to get progress updates as plain text, one per line.
 
-## Установка
+## Installation
 
-Для установки нужен Python 3.11 или новее.
+Requires Python 3.11 or later.
 
 ```sh
 python -m pip install hotdogdm
 ```
 
-Для установки из исходников выполните `python -m pip install .` в корне репозитория.
+To install from source, run `python -m pip install .` in the repository root.
 
-## Ручной счётчик
+## Manual updates
 
 ```python
 from hotdogdm import hddm
@@ -49,11 +48,11 @@ with hddm(total=100) as bar:
     bar.update(37)
 ```
 
-При выходе из этого блока на шкале останется 37 %. В цикле по генератору передайте `total`, если знаете его длину. Без общего объёма `hddm` показывает число обработанных элементов.
+The bar stays at 37% when this block ends. When wrapping a generator, pass `total` if you know how many items it will yield. Without a total, `hddm` shows the number of items processed.
 
-## Своя тема
+## Themes
 
-Для пивных кружек достаточно `hddm(range(100), theme="beer")`. Свои символы можно задать в файле `progress.toml`.
+Use `hddm(range(100), theme="beer")` for beer mugs. To use your own symbols, define a theme in `progress.toml`.
 
 ```toml
 [hotdogdm]
@@ -64,15 +63,15 @@ filled = "#"
 empty = "."
 ```
 
-Передайте `config="progress.toml"` в `hddm()` или задайте путь в переменной окружения `HOTDOGDM_CONFIG`. Оба поля принимают многострочные строки TOML. В теме `arcade` каждое деление занимает три строки терминала. [Пример ASCII-арта](examples/themes.toml)
+Pass `config="progress.toml"` to `hddm()` or set the `HOTDOGDM_CONFIG` environment variable to the file path. Both `filled` and `empty` accept multiline TOML strings. In the `arcade` theme, each cell is three lines tall. [ASCII art example](examples/themes.toml)
 
 ## MPI
 
-Пример для четырёх процессов. На машине должна быть установлена реализация MPI. Выполните команды из каталога репозитория с примерами.
+With an MPI runtime installed, run the four-process example from the repository root.
 
 ```sh
 python -m pip install "hotdogdm[mpi]"
 mpiexec -n 4 python examples/mpi_batches.py
 ```
 
-Каждый процесс передаёт свой объём работы в `mpi_progress(comm, local_total=...)`. Метод `update()` меняет локальный счётчик. На общей границе этапа все процессы вызывают `sync()` в одинаковом порядке, включая процессы без работы на этом этапе. Процесс с рангом 0 показывает общий процент. [Полный пример](examples/mpi_batches.py)
+Each rank passes its share of the workload as `local_total` to `mpi_progress()`. Call `update()` to count completed work locally. All ranks call `sync()` in the same order at the end of each stage, including ranks with no work in that stage. Rank 0 displays the overall percentage. [MPI example](examples/mpi_batches.py)

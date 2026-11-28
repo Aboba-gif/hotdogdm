@@ -1,9 +1,9 @@
-# Правила общения
+# Code of conduct
 
-Эти правила действуют в issues, pull requests и других обсуждениях проекта. Критикуйте решения по существу, объясняйте возражения и дайте собеседнику возможность ответить. Вопросы новичков так же уместны, как и замечания опытных разработчиков.
+These rules apply to issues, pull requests, and other project discussions. Discuss technical decisions on their merits, explain your concerns, and give others a chance to respond. Questions from newcomers and feedback from experienced contributors are equally welcome.
 
-Личные оскорбления, дискриминация, преследование и публикация чужих личных данных без согласия недопустимы.
+Personal attacks, discrimination, harassment, and sharing another person's private information without their consent are unacceptable.
 
-Чтобы сообщить о нарушении, откройте меню **… → Report content** у сообщения на GitHub. Можно отправить жалобу администраторам репозитория, если эта возможность включена, или в поддержку GitHub. Приложите ссылку на исходное сообщение. [Как пожаловаться на сообщение](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam#reporting-a-comment)
+To report a violation on GitHub, open the comment's **…** menu and choose **Report content**. You can report it to the repository admins if that option is enabled, or to GitHub Support. Include a link to the original comment. [GitHub's guide to reporting a comment](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam#reporting-a-comment)
 
-Администраторы могут скрыть оскорбительный комментарий, закрыть обсуждение или ограничить участие при повторных нарушениях.
+Repository admins may hide abusive comments, close a discussion, or restrict participation after repeated violations.

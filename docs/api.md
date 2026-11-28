@@ -1,26 +1,26 @@
-# API hotdogdm
+# hotdogdm API
 
 ## hddm
 
-```python
-from hotdogdm import hddm
+Import `hddm` from `hotdogdm` to wrap an iterable or open a manual counter.
 
+```text
 hddm(iterable=None, *, total=None, desc="", theme=None, config=None,
      stream=None, mode="auto", mininterval=0.2)
 ```
 
-| Параметр | Назначение |
+| Parameter | Meaning |
 | --- | --- |
-| `iterable` | Объект для обхода в цикле. |
-| `total` | Общее число единиц работы. По умолчанию используется `len(iterable)`, если длина известна. |
-| `desc` | Подпись слева от шкалы. |
-| `theme` | Имя темы или объект `Theme`. Встроенные темы — `hotdog`, `beer` и `ascii`. |
-| `config` | Путь к TOML-файлу. Если его опустить, используется `HOTDOGDM_CONFIG`, когда эта переменная задана. |
-| `stream` | Текстовый поток для вывода. В терминале по умолчанию используется `sys.stderr`. |
-| `mode` | `auto`, `terminal`, `notebook`, `log` или `off`. В режиме `auto` для файла выбирается построчный журнал. |
-| `mininterval` | Минимальный интервал в секундах между промежуточными обновлениями экрана. |
+| `iterable` | The items to iterate over. Omit this for manual counting. |
+| `total` | The total number of work units. Defaults to `len(iterable)` when a length is available. |
+| `desc` | A label to the left of the bar. |
+| `theme` | A theme name or a `Theme` instance. Built-in names are `hotdog`, `beer`, and `ascii`. |
+| `config` | Path to a TOML theme file. When omitted, hotdogdm uses `HOTDOGDM_CONFIG` if set. |
+| `stream` | The output text stream. Terminal output defaults to `sys.stderr`. |
+| `mode` | One of `auto`, `terminal`, `notebook`, `log`, or `off`. In `auto` mode, output to a file is written one line at a time. |
+| `mininterval` | Minimum time in seconds between intermediate display updates. |
 
-При обходе элемент засчитывается, когда управление возвращается из тела цикла. Если важна точность при досрочном `break`, вызовите `bar.update(n)` сразу после успешной операции в ручном режиме. Свойство `completed` содержит число выполненных единиц. Выход из `with` или вызов `close()` показывает последнее значение. В журнале пустая задача отображается как `0/0`, а задача неизвестного объёма — числом выполненных единиц.
+An item counts when control returns to the iterator after the loop body. If the loop can exit early with `break`, use a manual counter and call `bar.update(n)` as soon as the work succeeds. Read `bar.completed` for the number of units counted so far. Leaving the context or calling `close()` displays the final count. The log shows `0/0` for an empty workload and a running count when the total is unknown.
 
 ## Theme
 
@@ -31,14 +31,14 @@ blocks = Theme(filled="#", empty=".")
 arcade = Theme.load("examples/themes.toml", name="arcade")
 ```
 
-Передайте объект через `theme=`. Тема может содержать многострочные рисунки для заполненного и пустого делений. Если в терминале мало места, шкала переходит на компактный вариант. [Файл с тремя темами](../examples/themes.toml)
+Pass either object to `hddm` with `theme=`. Both the filled and empty cells can contain multiline artwork. The bar switches to a compact display when space is tight. [Three example themes](../examples/themes.toml)
 
 ## mpi_progress
 
 ```python
 from hotdogdm.mpi import mpi_progress
 
-with mpi_progress(comm, local_total=local_total, desc="Расчёт") as bar:
+with mpi_progress(comm, local_total=local_total, desc="Processing") as bar:
     for batch in local_batches:
         for item in batch:
             process(item)
@@ -46,6 +46,6 @@ with mpi_progress(comm, local_total=local_total, desc="Расчёт") as bar:
         bar.sync()
 ```
 
-`local_total` — объём работы текущего процесса. `update(n)` увеличивает локальный счётчик без сетевого обмена. При `sync()` корневой процесс получает сумму по всем участникам и обновляет общую шкалу. Настройки оформления те же, что у `hddm`.
+`local_total` is the work assigned to the calling rank. `update(n)` increments its local count without network traffic. On `sync()`, rank zero receives the sum across ranks and updates the shared bar. The display options are the same as for `hddm`.
 
-Вход в контекст, вызовы `sync()` и выход должны происходить на всех процессах в одном порядке. В примере у каждого процесса одинаковое число пакетов, при этом отдельный пакет может быть пустым. [Запускаемый пример](../examples/mpi_batches.py)
+All ranks must enter the context, call `sync()`, and leave the context in the same order. In the example, every rank has the same number of batches, but a batch can be empty. [Runnable MPI example](../examples/mpi_batches.py)
