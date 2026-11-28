@@ -37,6 +37,41 @@ Requires Python 3.11 or later.
 python -m pip install hotdogdm
 ```
 
+## Giant ASCII hot dogs
+
+If you love ASCII art and have a 4K or ultrawide monitor, try `hotdog_stand`. While your code runs, ten giant hot dogs fill your terminal one by one.
+
+```python
+from time import sleep
+
+from hotdogdm import hddm
+
+for _ in hddm(
+    range(100),
+    desc="Training",
+    theme="hotdog_stand",
+    config="examples/themes.toml",
+    mininterval=0,
+):
+    sleep(0.06)
+```
+
+[![Training from 0% to 100%, one percent per frame](assets/hotdog-stand-training-smooth.gif)](assets/hotdog-stand-training-smooth.gif)
+
+[Still frame at 37%](assets/hotdog-stand-37.png) · [One hot dog at full size](assets/hotdog-stand.png)
+
+The full-size demo needs **431 columns and 31 rows**. On Linux or WSL, `stty size` prints rows first, then columns. [Layout and sizing](docs/api.md#large-frames-and-lettering)
+
+This example uses the GitHub development version. Install it from source, then run the Python code from the same directory. [Theme file](examples/themes.toml)
+
+```sh
+git clone https://github.com/Aboba-gif/hotdogdm.git
+cd hotdogdm
+python -m pip install .
+```
+
+Hot dog artwork adapted from *Free Pixel Foods* by ghostpixxells (CC0). [Original artwork](https://ghostpixxells.itch.io/pixelfood)
+
 ## Manual updates
 
 ```python
@@ -62,41 +97,6 @@ empty = "."
 ```
 
 Pass `config="progress.toml"` to `hddm()` or set `HOTDOGDM_CONFIG` to the file path. The two symbols can also be multiline drawings. The terminal lays out ten cells side by side and switches to a compact bar if they do not fit.
-
-### Giant ASCII hot dogs
-
-Got a 4K or ultrawide monitor and a soft spot for ASCII art? With `hotdog_stand`, ten giant hot dogs appear in your terminal, one by one, while your code runs.
-
-[![Training from 0% to 100%, one percent per frame](assets/hotdog-stand-training-smooth.gif)](assets/hotdog-stand-training-smooth.gif)
-
-[Still frame at 37%](assets/hotdog-stand-37.png) · [One hot dog at full size](assets/hotdog-stand.png)
-
-The full-size demo needs **431 columns × 31 rows**, or 3448 × 496 pixels with 8 × 16 pixel character cells. At the same width, the hot dogs still fit in 25 rows with a one-line heading. On Linux or WSL, `stty size` prints the rows and columns of your window. A smaller drawing in `filled` also reduces the size of the dots, brackets and lettering.
-
-The large frame is available in the GitHub development version. Install it from source to run the demo with the [example config](examples/themes.toml).
-
-```sh
-git clone https://github.com/Aboba-gif/hotdogdm.git
-cd hotdogdm
-python -m pip install .
-```
-
-```python
-from time import sleep
-
-from hotdogdm import hddm
-
-for _ in hddm(
-    range(100),
-    desc="Training",
-    theme="hotdog_stand",
-    config="examples/themes.toml",
-    mininterval=0,
-):
-    sleep(0.06)
-```
-
-Hot dog artwork adapted from *Free Pixel Foods* by ghostpixxells, released under CC0. [Original artwork](https://ghostpixxells.itch.io/pixelfood) · [Using an existing artwork file](docs/api.md#theme)
 
 ## MPI
 
