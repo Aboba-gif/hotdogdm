@@ -173,16 +173,19 @@ class ProgressTests(unittest.TestCase):
 
     def test_notebook_updates_existing_display_and_explicit_stream_wins(self):
         handle = MagicMock()
+        theme = Theme(filled="\x1b[34m#", empty=".")
         ipython = SimpleNamespace(get_ipython=lambda: SimpleNamespace(kernel=object()))
         display = SimpleNamespace(DisplayHandle=MagicMock(return_value=handle))
         with patch.dict(sys.modules, {"IPython": ipython, "IPython.display": display}):
-            with hddm(total=2, mininterval=0) as progress:
+            with hddm(total=2, theme=theme, mininterval=0) as progress:
                 progress.update()
             display.DisplayHandle.assert_called_once_with()
             handle.display.assert_called_once()
             handle.update.assert_called_once()
-            self.assertIn("50%", handle.update.call_args.args[0]["text/plain"])
+            self.assertEqual(
+                handle.update.call_args.args[0]["text/plain"], "[#####.....] 50%"
+            )
             stream = io.StringIO()
-            self.assertEqual(list(hddm([1], stream=stream)), [1])
+            self.assertEqual(list(hddm([1], theme=theme, stream=stream)), [1])
             display.DisplayHandle.assert_called_once_with()
-            self.assertEqual(stream.getvalue().splitlines()[-1], "100%")
+            self.assertEqual(stream.getvalue().splitlines(), ["0%", "100%"])

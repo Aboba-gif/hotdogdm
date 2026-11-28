@@ -31,7 +31,21 @@ blocks = Theme(filled="#", empty=".")
 arcade = Theme.load("examples/themes.toml", name="arcade")
 ```
 
-Pass either object to `hddm` with `theme=`. Both the filled and empty cells can contain multiline artwork. The bar switches to a compact display when space is tight. [Three example themes](../examples/themes.toml)
+Pass either object to `hddm` with `theme=`. Each cell is as tall as the taller drawing and as wide as the widest row. Shorter rows are padded. Ten 18-column drawings need 182 columns including the brackets, plus room for the label, percentage and right margin. A terminal with enough rows and columns redraws the same block in place. If the window gets too small, the next refresh switches to a single-line ASCII bar or just the count.
+
+To reuse an existing drawing, read its text into `Theme`. A space gives each pending cell a blank area the size of the drawing.
+
+```python
+from pathlib import Path
+
+from hotdogdm import Theme, hddm
+
+art = Path("hotdog.ans").read_text(encoding="utf-8")
+with hddm(total=100, theme=Theme(filled=art, empty=" ")) as bar:
+    bar.update(37)
+```
+
+For TOML, use triple single quotes for plain ASCII art with backslashes. To include terminal colors, use triple double quotes and spell the escape character as `\u001b`. Standard, bright, 256-color and RGB foreground and background colors are supported, as are bold and normal intensity. The loader rejects cursor commands and other terminal controls. Set `NO_COLOR=1` to keep the drawing in plain text. Jupyter also displays the plain drawing. [Examples](../examples/themes.toml)
 
 ## mpi_progress
 

@@ -18,6 +18,6 @@ for _ in hddm(range(100), desc="Loading"):
     sleep(0.02)
 ```
 
-The bar updates in place in a terminal or Jupyter notebook. For manual counting, use `with hddm(total=...) as bar` and call `bar.update(n)` as each chunk finishes. Set `theme="beer"` for beer mugs or define your own symbols and multiline ASCII art in TOML. [Example themes](https://github.com/Aboba-gif/hotdogdm/blob/main/examples/themes.toml)
+The bar updates in place in a terminal or Jupyter notebook. For manual counting, use `with hddm(total=...) as bar` and call `bar.update(n)` as each chunk finishes. Set `theme="beer"` for beer mugs or supply multiline ASCII art in TOML. Wide terminals display ten drawings side by side, with support for ANSI colors. [Example themes](https://github.com/Aboba-gif/hotdogdm/blob/v0.2.0/examples/themes.toml)
 
 For a distributed job, install `hotdogdm[mpi]` with an MPI runtime. Each rank counts its own work, and rank zero displays the combined progress when the ranks call `sync()`. [MPI example](https://github.com/Aboba-gif/hotdogdm/blob/main/examples/mpi_batches.py)

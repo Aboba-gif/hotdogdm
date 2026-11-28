@@ -25,4 +25,6 @@ mpiexec -n 4 python -m unittest discover -s tests -p test_mpi.py
 
 ## Open a pull request
 
+Fork the repository, make your changes on a branch in your fork, and open a pull request against `Aboba-gif/hotdogdm:main`. The first CI run from a new contributor needs a maintainer's approval. The required checks must pass before the changes can be merged.
+
 Describe what changes for users and how you tested it. For a bug fix, include a regression test that fails on the previous version. For a visual change, it helps to show the bar at the same percentage before and after your change.

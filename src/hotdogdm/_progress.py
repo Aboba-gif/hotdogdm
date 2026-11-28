@@ -16,7 +16,7 @@ from unicodedata import category
 
 from wcwidth import wcswidth
 
-from ._theme import Theme, render_bar, resolve_theme
+from ._theme import Theme, render_bar, resolve_theme, strip_colors
 
 if sys.version_info >= (3, 13):
     from typing import TypeVar
@@ -60,8 +60,13 @@ def _terminal_size(stream: TextIO) -> os.terminal_size:
     try:
         size = os.get_terminal_size(stream.fileno())
     except (AttributeError, OSError, ValueError):
-        size = shutil.get_terminal_size()
-    return os.terminal_size((max(1, size.columns), max(1, size.lines)))
+        return shutil.get_terminal_size()
+    if size.columns > 0 and size.lines > 0:
+        return size
+    fallback = shutil.get_terminal_size()
+    return os.terminal_size(
+        (size.columns or fallback.columns, size.lines or fallback.lines)
+    )
 
 
 def _cursor_motion_available(stream: TextIO) -> bool:
@@ -113,6 +118,7 @@ class _Output:
         self.cursor_motion = mode == "terminal" and _cursor_motion_available(
             self.stream
         )
+        self.color = self.cursor_motion and not os.environ.get("NO_COLOR")
         self.previous_widths: list[int] = []
         self.last_frame: str | None = None
 
@@ -131,22 +137,24 @@ class _Output:
         elif self.mode == "terminal":
             assert size is not None
             rows = frame.split("\n")
+            widths = [wcswidth(strip_colors(row)) for row in rows]
             if self.cursor_motion:
                 old_rows = sum(
                     max(1, (width + size.columns - 1) // size.columns)
                     for width in self.previous_widths
                 )
                 old_rows = min(old_rows, size.lines)
-                clear = ""
+                clear = "\r"
                 if old_rows:
                     clear = "\r\x1b[2K" + "\x1b[1A\r\x1b[2K" * (old_rows - 1)
                 output = clear + "\r\n".join(rows)
             else:
                 old_width = self.previous_widths[0] if self.previous_widths else 0
-                output = "\r" + frame + " " * max(0, old_width - wcswidth(frame))
+                old_width = min(old_width, size.columns - 1)
+                output = "\r" + frame + " " * max(0, old_width - widths[0])
             self.stream.write(output)
             self.stream.flush()
-            self.previous_widths = [wcswidth(row) for row in rows]
+            self.previous_widths = widths
         elif self.mode == "log":
             self.stream.write(frame + "\n")
             self.stream.flush()
@@ -302,21 +310,36 @@ class hddm(Generic[T]):
         if failed:
             suffix += " failed"
         desc = self._desc
+        encoding = getattr(self._output.stream, "encoding", None)
+        if encoding and self._output.mode != "notebook":
+            # A single emoji can expand into multiple replacement characters.
+            # Measure the label as the output stream will actually display it.
+            desc = desc.encode(encoding, errors="replace").decode(encoding)
         remaining = None
         if size is not None:
-            remaining = max(0, size.columns - 1 - len(suffix))
+            # Leave the right margin unused to avoid terminal-dependent wrapping.
+            usable = max(0, size.columns - 1)
+            if len(suffix) > usable:
+                suffix = ("!" if failed else ".") if usable else ""
+            remaining = usable - len(suffix)
             if wcswidth(desc) + 1 > remaining:
                 desc = ""
             remaining -= (wcswidth(desc) + 1 if desc else 0) + 1
 
         bar = ""
         if self._total and self._output.mode != "log":
-            bar = render_bar(self._completed, self._total, remaining, self._theme)
-            if (
-                size
-                and "\n" in bar
-                and (not self._output.cursor_motion or bar.count("\n") + 1 > size.lines)
-            ):
+            height = None
+            if size is not None:
+                height = size.lines if self._output.cursor_motion else 1
+            bar = render_bar(
+                self._completed, self._total, remaining, self._theme, height=height
+            )
+            if not self._output.color:
+                bar = strip_colors(bar)
+        if bar and self._total and encoding and self._output.mode != "notebook":
+            try:
+                bar.encode(encoding)
+            except UnicodeEncodeError:
                 bar = render_bar(
                     self._completed,
                     self._total,
@@ -324,20 +347,6 @@ class hddm(Generic[T]):
                     self._theme,
                     ascii_only=True,
                 )
-        encoding = getattr(self._output.stream, "encoding", None)
-        if encoding and self._output.mode != "notebook":
-            desc = desc.encode(encoding, errors="replace").decode(encoding)
-            if bar and self._total:
-                try:
-                    bar.encode(encoding)
-                except UnicodeEncodeError:
-                    bar = render_bar(
-                        self._completed,
-                        self._total,
-                        remaining,
-                        self._theme,
-                        ascii_only=True,
-                    )
         lines = bar.split("\n")
         lines[0] = " ".join(part for part in (desc, lines[0], suffix) if part)
         if len(lines) > 1 and desc:

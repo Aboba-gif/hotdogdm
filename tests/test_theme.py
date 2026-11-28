@@ -86,3 +86,28 @@ empty = '''
         for invalid in ("", "\x00", "\x1b[1A", "a\rb", "\t", "\u0301"):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 Theme(filled=invalid)
+
+    def test_intensity_carries_across_rows_and_resets_independently_of_color(self):
+        theme = Theme(filled="\x1b[1;33mA\nB\x1b[22m\nC", empty=".\n.\n.")
+        first, second, third = render_bar(1, 10, 12, theme).splitlines()
+        self.assertIn("\x1b[1;33mA\x1b[0m.", first)
+        prefix, rest = second.split("B")
+        self.assertIn("\x1b[1m", prefix)
+        self.assertIn("\x1b[33m", prefix)
+        self.assertTrue(rest.startswith("\x1b[22m\x1b[0m."))
+        self.assertEqual(third, "[\x1b[33mC\x1b[0m" + "." * 9 + "]")
+
+    def test_color_fields_only_accept_complete_sgr_color_sequences(self):
+        for sequence in (
+            "\x1b]0;title\x07",  # Window title
+            "\x9b2J",  # C1 form of CSI
+            "\x1b[2J",  # Erase display
+            "\x1b[5m",  # Blinking text
+            "\x1b[38;5;256m",
+            "\x1b[48;2;0;255m",
+            "\x1b[38;2;0;-1;255m",
+            "\x1b[31",
+            "\x1b[31\nm",
+        ):
+            with self.subTest(sequence=sequence), self.assertRaises(ValueError):
+                Theme(empty=sequence + ".")
