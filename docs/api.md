@@ -55,6 +55,8 @@ To replace the automatic markers, supply a drawing in `empty`. You can also supp
 
 For example, 6-row cell art gets a one-line heading, 12-row art gets five-row letters, and 24- and 48-row cells get seven- and fourteen-row letters when space permits. Custom glyphs grow in whole steps from the size supplied. Characters whose marks or color changes cannot be repeated intact keep their original size.
 
+The `hotdog_stand` drawing is 40 columns wide and 24 rows tall. Its full frame needs 431 columns and 31 rows, or 3448 × 496 pixels with 8 × 16 pixel character cells. At the same width, the hot dogs still fit in 25 rows with a one-line heading.
+
 ```toml
 [themes.scoreboard]
 frame = "large"
