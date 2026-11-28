@@ -69,6 +69,8 @@ The `hotdog_stand` example draws each hot dog with colored `@`, `#` and `%` char
 
 <img src="assets/hotdog-stand.png" width="240" alt="One filled cell, a curved hot dog with a red sausage and a yellow mustard zigzag drawn in ASCII">
 
+[Watch all ten cells fill in a terminal](assets/hotdog-stand-progress.gif)
+
 Save the [example config](examples/themes.toml) as `themes.toml` in your working directory.
 
 ```python
