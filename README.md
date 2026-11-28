@@ -14,7 +14,7 @@
 
 **hotdogdm** is a Python progress bar for the terminal and Jupyter. Each 🌭 marks another 10% of the work. At 37%, the bar shows three hot dogs and `37%`.
 
-[API reference](docs/api.md) · [Examples](examples/) · [Contributing](CONTRIBUTING.md)
+[API reference](docs/api.md) · [ASCII themes](#themes) · [Examples](examples/) · [Contributing](CONTRIBUTING.md)
 
 ![hotdogdm training progress from 0% to 100%](assets/hotdogdm-progress.gif)
 
@@ -65,7 +65,32 @@ empty = "."
 
 Pass `config="progress.toml"` to `hddm()` or set `HOTDOGDM_CONFIG` to the file path. For ASCII art, paste one drawing into `filled` and another into `empty`. The ten cells sit side by side and redraw in place. There is no fixed height limit. The terminal switches to a compact bar when the artwork does not fit.
 
-The examples include a three-row `arcade` theme and a six-row `hotdog_stand` with ANSI colors. [Example themes](examples/themes.toml) · [Using an existing artwork file](docs/api.md#theme)
+The `hotdog_stand` example draws each hot dog with colored `@`, `#` and `%` characters. At 37%, three hot dogs and seven white dots sit between tall brackets. Change the drawing in `filled` and the large frame sizes the dots, spacing and lettering to match.
+
+[![Training from 0% to 100%, one percent per frame](assets/hotdog-stand-training-smooth.gif)](assets/hotdog-stand-training-smooth.gif)
+
+[Still frame at 37%](assets/hotdog-stand-37.png) · [One hot dog at full size](assets/hotdog-stand.png)
+
+The 40-column, 24-row hot dog uses a terminal at least 431 columns wide and 31 rows tall for the full seven-row header. At 25 rows the hot dogs still fit with a one-line label and percentage.
+
+The large frame is available in the GitHub development version. From a checkout, run `python -m pip install .` and load the [example config](examples/themes.toml).
+
+```python
+from time import sleep
+
+from hotdogdm import hddm
+
+for _ in hddm(
+    range(100),
+    desc="Training",
+    theme="hotdog_stand",
+    config="examples/themes.toml",
+    mininterval=0,
+):
+    sleep(0.06)
+```
+
+Hot dog artwork adapted from *Free Pixel Foods* by ghostpixxells, released under CC0. [Original artwork](https://ghostpixxells.itch.io/pixelfood) · [Using an existing artwork file](docs/api.md#theme)
 
 ## MPI
 
