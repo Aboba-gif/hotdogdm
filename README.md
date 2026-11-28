@@ -63,7 +63,9 @@ filled = "#"
 empty = "."
 ```
 
-Pass `config="progress.toml"` to `hddm()` or set the `HOTDOGDM_CONFIG` environment variable to the file path. Both `filled` and `empty` accept multiline TOML strings. In the `arcade` theme, each cell is three lines tall. [ASCII art example](examples/themes.toml)
+Pass `config="progress.toml"` to `hddm()` or set `HOTDOGDM_CONFIG` to the file path. For ASCII art, paste one drawing into `filled` and another into `empty`. The ten cells sit side by side and redraw in place. There is no fixed height limit. The terminal switches to a compact bar when the artwork does not fit.
+
+The examples include a three-row `arcade` theme and a six-row `hotdog_stand` with ANSI colors. [Example themes](examples/themes.toml) · [Using an existing artwork file](docs/api.md#theme)
 
 ## MPI
 

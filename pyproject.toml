@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hotdogdm"
-version = "0.1.0"
+version = "0.2.0"
 description = "Ten-cell progress bars for Python loops and distributed MPI jobs"
 readme = "docs/pypi.md"
 license = "BSD-3-Clause"

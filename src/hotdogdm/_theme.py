@@ -3,25 +3,78 @@
 from __future__ import annotations
 
 import os
+import re
 import tomllib
 import unicodedata
 from dataclasses import dataclass, field
+from itertools import islice
 from pathlib import Path
 
 from wcwidth import wcswidth
+
+_SGR = re.compile(r"\x1b\[([0-9;]*)m")
+_RESET = "\x1b[0m"
+
+
+def strip_colors(text: str) -> str:
+    """Remove SGR sequences from previously validated artwork."""
+    return _SGR.sub("", text)
+
+
+def _apply_colors(parameters: str, active: dict[int, str]) -> None:
+    """Track intensity (1), foreground (38), and background (48) across rows."""
+    fields = (parameters or "0").split(";")
+    if any(not item or len(item) > 3 for item in fields):
+        raise ValueError("invalid ANSI color parameters")
+    codes = iter(map(int, fields))
+    for code in codes:
+        if code == 0:
+            active.clear()
+        elif code == 1:
+            active[1] = "\x1b[1m"
+        elif code == 22:
+            active.pop(1, None)
+        elif code in (39, 49):
+            active.pop(code - 1, None)
+        elif 30 <= code <= 37 or 90 <= code <= 97:
+            active[38] = f"\x1b[{code}m"
+        elif 40 <= code <= 47 or 100 <= code <= 107:
+            active[48] = f"\x1b[{code}m"
+        elif code in (38, 48):
+            mode = next(codes, None)
+            if mode not in (2, 5):
+                raise ValueError(
+                    "ANSI extended colors require mode 2 (RGB) or 5 (palette)"
+                )
+            count = 3 if mode == 2 else 1
+            values = list(islice(codes, count))
+            if len(values) != count or max(values) > 255:
+                raise ValueError("ANSI color components must be integers from 0 to 255")
+            active[code] = f"\x1b[{code};{mode};" + ";".join(map(str, values)) + "m"
+        else:
+            raise ValueError(f"unsupported ANSI color code {code}")
 
 
 def _cell_rows(text: str, name: str) -> list[tuple[str, int]]:
     if not isinstance(text, str):
         raise ValueError(f"{name} must be a string")
     rows = []
+    active: dict[int, str] = {}
     for line in text.removesuffix("\n").split("\n"):
-        if any(unicodedata.category(char) in {"Cc", "Cs", "Zl", "Zp"} for char in line):
+        plain = strip_colors(line)
+        if any(
+            unicodedata.category(char) in {"Cc", "Cs", "Zl", "Zp"} for char in plain
+        ):
             raise ValueError(f"{name} contains an unsupported control character")
-        width = wcswidth(line)
+        width = wcswidth(plain)
         if width < 0:
             raise ValueError(f"{name} contains text without a printable width")
-        rows.append((line, width))
+        # Each row of a cell is printed next to a row from another cell.
+        # Restore this cell's colors on entry and prevent bleed on exit.
+        prefix = "".join(active.values())
+        for match in _SGR.finditer(line):
+            _apply_colors(match[1], active)
+        rows.append((prefix + line + (_RESET if active else ""), width))
     if not any(width for _, width in rows):
         raise ValueError(f"{name} must occupy at least one terminal column")
     return rows
@@ -99,12 +152,22 @@ def resolve_theme(
 
 
 def render_bar(
-    done: int, total: int, width: int | None, theme: Theme, *, ascii_only: bool = False
+    done: int,
+    total: int,
+    width: int | None,
+    theme: Theme,
+    *,
+    height: int | None = None,
+    ascii_only: bool = False,
 ) -> str:
     """Render ten cells within the given columns. Return empty text below 12 columns."""
     if width is not None and width < 12:
         return ""
-    if ascii_only or (width is not None and width < theme._width):
+    if (
+        ascii_only
+        or (width is not None and width < theme._width)
+        or (height is not None and len(theme._rows) > height)
+    ):
         theme = _BUILTINS["ascii"]
     full = min(10, max(0, done * 10 // total)) if total else 10
     return "\n".join(
