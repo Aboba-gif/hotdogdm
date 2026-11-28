@@ -7,25 +7,25 @@ import re
 import tomllib
 import unicodedata
 from collections.abc import Callable, Iterator, Mapping
-from dataclasses import dataclass, field
-from functools import partial
+from dataclasses import dataclass, field, fields
 from itertools import islice
 from pathlib import Path
 from types import MappingProxyType
-from typing import Literal, TypedDict, TypeVar
+from typing import Literal, Self, TypeVar
 
 from wcwidth import wcswidth
 
 _SGR = re.compile(r"\x1b\[([0-9;]*)m")
 _RESET = "\x1b[0m"
 _WHITE = "\x1b[97m"
-_DEFAULT_EMPTY = "▫️"
 _Value = TypeVar("_Value", str, tuple[str, ...])
 
 
-class _LegacyThemeState(TypedDict):
-    filled: str
-    empty: str
+class _DefaultEmpty(str):
+    """Keep an omitted artwork distinct from the same user-supplied string."""
+
+
+_DEFAULT_EMPTY = _DefaultEmpty("▫️")
 
 
 class _GlyphMap(Mapping[str, _Value]):
@@ -195,6 +195,7 @@ class Theme:
     _width: int = field(init=False, repr=False, compare=False)
     _cell_height: int = field(init=False, repr=False, compare=False)
     _gap: str = field(init=False, repr=False, compare=False)
+    _auto_empty: bool = field(init=False, repr=False)
     _glyph_rows: Mapping[str, tuple[str, ...]] = field(
         init=False, repr=False, compare=False
     )
@@ -215,9 +216,11 @@ class Theme:
 
         filled = _cell_rows(self.filled, "filled")
         large = self.frame == "large"
+        auto_empty = large and isinstance(self.empty, _DefaultEmpty)
+        object.__setattr__(self, "_auto_empty", auto_empty)
         empty = (
             _CellSize(filled.width, len(filled.rows)).empty_marker()
-            if large and self.empty == _DEFAULT_EMPTY
+            if auto_empty
             else _cell_rows(self.empty, "empty")
         )
         left = None if self.left is None else _cell_rows(self.left, "left")
@@ -252,20 +255,30 @@ class Theme:
             self, "_width", left.width + 10 * width + 9 * len(gap) + right.width
         )
 
-    def __reduce__(self) -> tuple[Callable[..., Theme], tuple[str, str]]:
-        # Rebuild the validated, read-only mappings when a worker unpickles a theme.
-        factory = partial(
-            type(self),
-            frame=self.frame,
-            left=self.left,
-            right=self.right,
-            glyphs=dict(self.glyphs),
-        )
-        return factory, (self.filled, self.empty)
+    def __reduce__(self) -> tuple[Callable[..., Theme], tuple[dict[str, object]]]:
+        state = vars(self).copy()
+        attributes = object.__getstate__(self)
+        if isinstance(attributes, tuple):
+            state.update(attributes[1])  # Slot values on a subclass.
+        for entry in fields(Theme):
+            if not entry.init:
+                del state[entry.name]
+        state["glyphs"] = dict(self.glyphs)
+        return self._from_state, (state,)
 
-    def __setstate__(self, state: _LegacyThemeState) -> None:
-        # v0.2.0 pickles stored the old row layout. Rebuild it from the original art.
-        Theme.__init__(self, state["filled"], state["empty"])
+    @classmethod
+    def _from_state(cls, state: dict[str, object]) -> Self:
+        theme = object.__new__(cls)
+        Theme.__setstate__(theme, state)
+        return theme
+
+    def __setstate__(self, state: dict[str, object]) -> None:
+        for name, value in state.items():
+            object.__setattr__(self, name, value)
+        # Version 0.2 stored just the cell strings and its own cached layout.
+        if "glyphs" not in state:
+            object.__setattr__(self, "glyphs", {})
+        Theme.__post_init__(self)
 
     @property
     def _height(self) -> int:

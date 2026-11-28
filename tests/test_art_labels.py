@@ -11,6 +11,40 @@ from hotdogdm._theme import strip_colors
 
 
 class ArtLabelTests(unittest.TestCase):
+    def test_overlong_ascii_label_is_validated_once_and_omitted_on_refresh(self):
+        class Label(str):
+            scans = 0
+
+            def __iter__(self):
+                self.scans += 1
+                return super().__iter__()
+
+        desc = Label("A" * 100_000)
+        theme = Theme(filled="abc\nabc", frame="large", glyphs={"A": "."})
+        stream = io.StringIO()
+        with (
+            patch("hotdogdm._progress._terminal_size") as size,
+            patch("hotdogdm._progress._cursor_motion_available", return_value=True),
+        ):
+            size.return_value = os.terminal_size((431, 31))
+            with hddm(
+                total=100,
+                desc=desc,
+                theme=theme,
+                mode="terminal",
+                stream=stream,
+                mininterval=0,
+            ) as bar:
+                bar.update(37)
+                output = strip_colors(stream.getvalue())
+                self.assertIn("abc abc abc", output)
+                self.assertIn("37%", output)
+                self.assertNotIn("AAAA", output)
+                size.return_value = os.terminal_size((20, 2))
+                bar.update(63)
+        self.assertTrue(stream.getvalue().endswith("[##########] 100%\n"))
+        self.assertEqual(desc.scans, 1)
+
     def test_printable_ascii_including_punctuation_uses_the_art_font(self):
         self.assertEqual(set(_ALPHABET), {chr(code) for code in range(32, 127)})
         for glyph in _ALPHABET.values():

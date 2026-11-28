@@ -3,13 +3,23 @@ import os
 import pickle
 import tempfile
 import unittest
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from unittest.mock import patch
 
 from wcwidth import wcswidth
 
 from hotdogdm._theme import Theme, render_bar, resolve_theme, strip_colors
+
+
+@dataclass(frozen=True)
+class BrandedTheme(Theme):
+    brand: str = "generic"
+
+
+@dataclass(frozen=True, slots=True)
+class SlottedTheme(Theme):
+    brand: str = "generic"
 
 
 class ThemeTests(unittest.TestCase):
@@ -120,6 +130,42 @@ class ThemeTests(unittest.TestCase):
                 '[themes.dots]\nframe="large"\nfilled="xxx"', encoding="utf-8"
             )
             self.assertEqual(Theme.load(path, name="dots"), Theme("xxx", frame="large"))
+
+    def test_explicit_default_symbol_is_literal_in_large_frames(self):
+        art = "F" * 40 + "\n" + "F" * 40
+        automatic = Theme(art, frame="large")
+        literal = Theme(art, "▫️", frame="large")
+        self.assertEqual(Theme(), Theme("🌭", "▫️"))
+        self.assertNotEqual(automatic, literal)
+        self.assertEqual(replace(Theme(art), frame="large"), automatic)
+        self.assertEqual(replace(automatic, empty="▫️"), literal)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "themes.toml"
+            path.write_text(
+                '[themes.art]\nframe="large"\nfilled="FF"\nempty="▫️"', encoding="utf-8"
+            )
+            from_toml = Theme.load(path, name="art")
+        for theme, symbols in ((automatic, 0), (literal, 10), (from_toml, 10)):
+            for copy_ in (
+                replace(theme),
+                copy.deepcopy(theme),
+                pickle.loads(pickle.dumps(theme)),
+            ):
+                self.assertEqual(theme, copy_)
+                self.assertEqual(render_bar(0, 100, None, copy_).count("▫️"), symbols)
+
+    def test_worker_round_trip_preserves_subclass_state(self):
+        for cls in (BrandedTheme, SlottedTheme):
+            theme = cls("x", frame="large", glyphs={"W": "ww"}, brand="example")
+            for restored in (copy.deepcopy(theme), pickle.loads(pickle.dumps(theme))):
+                self.assertIs(type(restored), cls)
+                self.assertEqual(restored, theme)
+                self.assertEqual(restored.brand, "example")
+                self.assertEqual(
+                    render_bar(0, 100, None, restored), render_bar(0, 100, None, theme)
+                )
+                with self.assertRaises(TypeError):
+                    restored.glyphs["A"] = "a"
 
     def test_toml_custom_borders_and_unicode_glyphs(self):
         config = r"""
