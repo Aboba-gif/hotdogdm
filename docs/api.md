@@ -14,7 +14,7 @@ hddm(iterable=None, *, total=None, desc="", theme=None, config=None,
 | `iterable` | The items to iterate over. Omit this for manual counting. |
 | `total` | The total number of work units. Defaults to `len(iterable)` when a length is available. |
 | `desc` | A task label. The large terminal frame puts it above the bar. |
-| `theme` | A theme name or a `Theme` instance. Built-in names are `hotdog`, `beer`, and `ascii`. |
+| `theme` | A theme name or a `Theme` instance. Built-in names are `hotdog` (default), `beer`, `ascii`, and `hotdog_stand` (large ASCII art). |
 | `config` | Path to a TOML theme file. When omitted, hotdogdm uses `HOTDOGDM_CONFIG` if set. |
 | `stream` | The output text stream. Terminal output defaults to `sys.stderr`. |
 | `mode` | One of `auto`, `terminal`, `notebook`, `log`, or `off`. In `auto` mode, output to a file is written one line at a time. |
@@ -49,7 +49,7 @@ For TOML, use triple single quotes for plain ASCII art with backslashes. To incl
 
 ### Large frames and lettering
 
-In the development version, set `frame = "large"` and supply one drawing in `filled`. Its dimensions in terminal columns and rows set the size of the brackets, the gaps between cells, the white pending markers and the header. The task label sits above the left edge and the exact percentage above the right. When space is tight the terminal tries smaller lettering before switching to a compact progress bar. Logs keep the task label and percentage as ordinary text.
+Use `theme="hotdog_stand"` for the built-in hot dog drawing. For your own artwork, set `frame = "large"` in your theme and supply one drawing in `filled`. Its dimensions in terminal columns and rows set the size of the brackets, the gaps between cells, the white pending markers and the header. The task label sits above the left edge and the exact percentage above the right. When space is tight the terminal tries smaller lettering before switching to a compact progress bar. Logs keep the task label and percentage as ordinary text.
 
 To replace the automatic markers, supply a drawing in `empty`. You can also supply `left` and `right` artwork for the two borders. A single-line border repeats down the side. A multiline border is centered vertically. Each entry under `glyphs` supplies the artwork for one character, including digits and the percent sign. Leading spaces are part of the drawing. If the font lacks a character in the task label, the terminal can display that label as ordinary text.
 

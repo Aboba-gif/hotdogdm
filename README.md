@@ -50,7 +50,6 @@ for _ in hddm(
     range(100),
     desc="Training",
     theme="hotdog_stand",
-    config="examples/themes.toml",
     mininterval=0,
 ):
     sleep(0.06)
@@ -60,17 +59,18 @@ for _ in hddm(
 
 [Still frame at 37%](assets/hotdog-stand-37.png) · [One hot dog at full size](assets/hotdog-stand.png)
 
-The full-size demo needs **431 columns and 31 rows**. On Linux or WSL, `stty size` prints rows first, then columns. [Layout and sizing](docs/api.md#large-frames-and-lettering)
+The full-size demo needs **431 columns and 31 rows**. In an 80 × 24 terminal, the same code shows a single line such as `Training [###.......] 37%`. On Linux or WSL, `stty size` prints rows first, then columns. [Layout and sizing](docs/api.md#large-frames-and-lettering)
 
-This example uses the GitHub development version. Install it from source, then run the Python code from the same directory. [Theme file](examples/themes.toml)
+If you draw your own hot dog, use these sizes as a guide. Each entry is the **width × height of one drawing in characters**. The estimates assume a full-screen terminal with 8 × 16 pixel character cells.
 
-```sh
-git clone https://github.com/Aboba-gif/hotdogdm.git
-cd hotdogdm
-python -m pip install .
-```
+| Screen | Room to spare | Widest that fits at this aspect ratio |
+| --- | --- | --- |
+| Full HD · 1920 × 1080 | **20 × 12** | 22 × 13 |
+| QHD · 2560 × 1440 | **27 × 16** | 29 × 17 |
+| Ultrawide · 3440 × 1440 | **35 × 21** | 39 × 23 |
+| 4K · 3840 × 2160 | **40 × 24** (as in the GIF) | 44 × 26 |
 
-Hot dog artwork adapted from *Free Pixel Foods* by ghostpixxells (CC0). [Original artwork](https://ghostpixxells.itch.io/pixelfood)
+To customize the drawing, copy the [hotdog_stand theme](src/hotdogdm/hotdog_stand.toml) and pass the file path with `config=`. Hot dog artwork adapted from *Free Pixel Foods* by ghostpixxells (CC0). [Original artwork](https://ghostpixxells.itch.io/pixelfood)
 
 ## Manual updates
 

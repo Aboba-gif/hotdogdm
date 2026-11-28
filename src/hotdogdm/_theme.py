@@ -8,6 +8,8 @@ import tomllib
 import unicodedata
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field, fields
+from functools import cache
+from importlib.resources import files
 from itertools import islice
 from pathlib import Path
 from types import MappingProxyType
@@ -322,7 +324,11 @@ _BUILTINS = {
 }
 
 
+@cache
 def _builtin_theme(name: str) -> Theme:
+    if name == "hotdog_stand":
+        with files("hotdogdm").joinpath("hotdog_stand.toml").open("rb") as stream:
+            return Theme(**tomllib.load(stream)["themes"][name])
     if name not in _BUILTINS:
         raise ValueError(f"Unknown theme {name!r}. Define it in a TOML config file.")
     return _BUILTINS[name]
