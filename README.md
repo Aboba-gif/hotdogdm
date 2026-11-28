@@ -32,11 +32,13 @@ for _ in hddm(range(100), desc="Загрузка"):
 
 ## Установка
 
-Для установки из исходников нужен Python 3.11 или новее.
+Для установки нужен Python 3.11 или новее.
 
 ```sh
-python -m pip install .
+python -m pip install hotdogdm
 ```
+
+Для установки из исходников выполните `python -m pip install .` в корне репозитория.
 
 ## Ручной счётчик
 
@@ -66,10 +68,10 @@ empty = "."
 
 ## MPI
 
-Пример для четырёх процессов. На машине должна быть установлена реализация MPI.
+Пример для четырёх процессов. На машине должна быть установлена реализация MPI. Выполните команды из каталога репозитория с примерами.
 
 ```sh
-python -m pip install ".[mpi]"
+python -m pip install "hotdogdm[mpi]"
 mpiexec -n 4 python examples/mpi_batches.py
 ```
 
