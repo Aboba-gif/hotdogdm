@@ -34,7 +34,7 @@ for _ in hddm(range(100), desc="Training", theme="hotdog_stand", mininterval=0):
 
 [Watch the animation](https://raw.githubusercontent.com/Aboba-gif/hotdogdm/v0.3.0/assets/hotdog-stand-training-smooth.gif)
 
-The full frame uses 431 columns and 31 rows. In an 80 × 24 terminal the same theme shows `Training [###.......] 37%`. To customize the artwork, copy the theme file and pass its path with `config=`. [Hot dog theme](https://github.com/Aboba-gif/hotdogdm/blob/v0.3.0/src/hotdogdm/hotdog_stand.toml) · [More theme examples](https://github.com/Aboba-gif/hotdogdm/blob/v0.3.0/examples/themes.toml)
+The full frame uses 431 columns and 31 rows. In an 80 × 24 terminal the same theme shows `Training [###.......] 37%`. To customize the artwork, copy the theme file and pass its path with `config=`. [Hot dog theme](https://github.com/Aboba-gif/hotdogdm/blob/v0.3.0/src/hotdogdm/hotdog_stand.toml) · [Artwork sizes by screen resolution](https://github.com/Aboba-gif/hotdogdm/blob/v0.3.0/README.md#giant-ascii-hot-dogs)
 
 ## MPI
 

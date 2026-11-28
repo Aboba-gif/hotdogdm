@@ -61,6 +61,15 @@ for _ in hddm(
 
 The full-size demo needs **431 columns and 31 rows**. In an 80 × 24 terminal, the same code shows a single line such as `Training [###.......] 37%`. On Linux or WSL, `stty size` prints rows first, then columns. [Layout and sizing](docs/api.md#large-frames-and-lettering)
 
+If you draw your own hot dog, use these sizes as a guide. Each entry is the **width × height of one drawing in characters**. The estimates assume a full-screen terminal with 8 × 16 pixel character cells.
+
+| Screen | Room to spare | Widest that fits at this aspect ratio |
+| --- | --- | --- |
+| Full HD · 1920 × 1080 | **20 × 12** | 22 × 13 |
+| QHD · 2560 × 1440 | **27 × 16** | 29 × 17 |
+| Ultrawide · 3440 × 1440 | **35 × 21** | 39 × 23 |
+| 4K · 3840 × 2160 | **40 × 24** (as in the GIF) | 44 × 26 |
+
 To customize the drawing, copy the [hotdog_stand theme](src/hotdogdm/hotdog_stand.toml) and pass the file path with `config=`. Hot dog artwork adapted from *Free Pixel Foods* by ghostpixxells (CC0). [Original artwork](https://ghostpixxells.itch.io/pixelfood)
 
 ## Manual updates
