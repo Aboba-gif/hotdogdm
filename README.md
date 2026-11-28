@@ -37,8 +37,6 @@ Requires Python 3.11 or later.
 python -m pip install hotdogdm
 ```
 
-To install from source, run `python -m pip install .` in the repository root.
-
 ## Manual updates
 
 ```python
@@ -63,7 +61,7 @@ filled = "#"
 empty = "."
 ```
 
-Pass `config="progress.toml"` to `hddm()` or set `HOTDOGDM_CONFIG` to the file path. For ASCII art, paste one drawing into `filled` and another into `empty`. The ten cells sit side by side and redraw in place. There is no fixed height limit. The terminal switches to a compact bar when the artwork does not fit.
+Pass `config="progress.toml"` to `hddm()` or set `HOTDOGDM_CONFIG` to the file path. The two symbols can also be multiline drawings. The terminal lays out ten cells side by side and switches to a compact bar if they do not fit.
 
 ### Giant ASCII hot dogs
 
@@ -73,9 +71,15 @@ Got a 4K or ultrawide monitor and a soft spot for ASCII art? With `hotdog_stand`
 
 [Still frame at 37%](assets/hotdog-stand-37.png) · [One hot dog at full size](assets/hotdog-stand.png)
 
-The demo uses **431 columns × 31 rows**. With 8 × 16 pixel character cells, that takes 3448 × 496 pixels inside the terminal window. On Linux or WSL, `stty size` prints rows first, then columns. For a smaller window, use a smaller drawing in `filled`. The dots, brackets and lettering scale to match.
+The full-size demo needs **431 columns × 31 rows**, or 3448 × 496 pixels with 8 × 16 pixel character cells. At the same width, the hot dogs still fit in 25 rows with a one-line heading. On Linux or WSL, `stty size` prints the rows and columns of your window. A smaller drawing in `filled` also reduces the size of the dots, brackets and lettering.
 
-The large frame is available in the GitHub development version. From a checkout, run `python -m pip install .` and load the [example config](examples/themes.toml).
+The large frame is available in the GitHub development version. Install it from source to run the demo with the [example config](examples/themes.toml).
+
+```sh
+git clone https://github.com/Aboba-gif/hotdogdm.git
+cd hotdogdm
+python -m pip install .
+```
 
 ```python
 from time import sleep

@@ -31,7 +31,7 @@ blocks = Theme(filled="#", empty=".")
 arcade = Theme.load("examples/themes.toml", name="arcade")
 ```
 
-Pass either object to `hddm` with `theme=`. Each cell is as tall as the taller drawing and as wide as the widest row. Shorter rows are padded. Ten 18-column drawings need 182 columns including the brackets, plus room for the label, percentage and right margin. A terminal with enough rows and columns redraws the same block in place. If the window gets too small, the next refresh switches to a single-line ASCII bar or just the count.
+Pass either object to `hddm` with `theme=`. In the default frame, cells share the width of the widest row and the height of the taller drawing. Ten 18-column drawings use 182 columns including the brackets, plus room for the label, percentage and right margin. Resizing the terminal switches between the artwork, a single-line bar and a plain count as space permits.
 
 To reuse an existing drawing, read its text into `Theme`. A space gives each pending cell a blank area the size of the drawing.
 

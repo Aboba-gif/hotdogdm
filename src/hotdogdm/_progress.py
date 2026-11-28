@@ -351,6 +351,10 @@ class hddm(Generic[T]):
         desc = self._desc
         encoding = getattr(self._output.stream, "encoding", None)
         large = self._theme.frame == "large"
+        if size is not None and len(desc) >= size.columns and desc.isascii():
+            # Even the smallest glyph for a printable ASCII character uses one
+            # column. Skip every font and the encoding round trip for this label.
+            desc = ""
         if size is not None and large and self._total:
             frame = self._large_frame(size, desc, suffix, encoding)
             if frame is not None:

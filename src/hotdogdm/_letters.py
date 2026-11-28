@@ -221,6 +221,8 @@ def _measure(
     alphabet: Mapping[str, tuple[str, ...]],
 ) -> _Label | None:
     """Measure the complete lettering before expanding any artwork."""
+    if len(text) > width and text.isascii():
+        return None
     if (not scale and not any(c in custom for c in text)) or any(
         c not in custom and c not in _ALPHABET for c in text
     ):
