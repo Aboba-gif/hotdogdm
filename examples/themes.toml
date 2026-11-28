@@ -1,0 +1,23 @@
+[hotdogdm]
+theme = "beer"
+
+[themes.beer]
+filled = "🍺"
+empty = "▫️"
+
+[themes.blocks]
+filled = "#"
+empty = "."
+
+# Each cell has three rows. TOML literal strings preserve spaces and backslashes.
+[themes.arcade]
+filled = '''
+ /\
+<##>
+ \/
+'''
+empty = '''
+ /\
+<  >
+ \/
+'''

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="143" height="21" viewBox="0 0 143 21" role="img" aria-label="license: BSD-3-Clause">
+  <title>license: BSD-3-Clause</title>
+  <clipPath id="corners"><rect width="143" height="21" rx="3"/></clipPath>
+  <g clip-path="url(#corners)">
+    <path fill="#484F58" d="M0 0h52v21H0z"/>
+    <path fill="#994525" d="M52 0h91v21H52z"/>
+  </g>
+  <g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="11" text-anchor="middle">
+    <text x="26" y="14.5">license</text>
+    <text x="97.5" y="14.5">BSD-3-Clause</text>
+  </g>
+</svg>

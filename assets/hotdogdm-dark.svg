@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 493 124" width="493" height="124" role="img" aria-labelledby="title">
+  <title id="title">hotdogdm</title>
+  <g transform="translate(68 64) rotate(-29)">
+    <!-- Toasted back half of the bun. -->
+    <path fill="#E8973D" d="M-51-3c-2-11 1-21 12-27 8-4 19-5 34-5h17c16 0 28 2 35 10 5 5 7 13 5 20L43 2h-83Z"/>
+    <path fill="#F6B55D" d="M-43-17c4-9 13-14 29-15 6-1 15-1 22-1 18 0 29 2 36 8 4 3 7 8 8 14-8-4-18-5-30-5h-43c-11 0-16 0-22 2Z"/>
+    <!-- The sausage projects beyond both ends of the split roll. -->
+    <path fill="#AF3F2A" d="M-62 0c0-8 6-15 16-16 15-2 29-2 46-2 18 0 32 0 47 2 9 1 15 7 15 15 0 7-5 13-13 14-22 3-72 3-97 0-9-1-14-6-14-13Z"/>
+    <path fill="none" stroke="#FFDB69" stroke-width="4.2" stroke-linecap="round" d="M-44-3c5 0 7-7 12-7s7 9 13 9 8-10 14-10S3-1 9-1s8-10 14-10 9 9 15 9c3 0 6-3 8-5"/>
+    <!-- Front half of the bun and its shallow toasted edge. -->
+    <path fill="#E79434" d="M-53 6c0-4 4-6 8-6 12 1 24 4 45 4 20 0 35-2 46-4 5-1 9 2 9 7 0 14-11 25-27 27-14 2-35 2-51 0-17-2-30-11-30-28Z"/>
+    <path fill="#FFC466" d="M-53 5c1-4 4-5 8-5 12 1 24 4 45 4s34-2 46-4c4-1 7 1 8 5-2 12-13 20-30 22-13 1-32 2-46 0-16-2-28-8-31-22Z"/>
+    <path fill="none" stroke="#FFE1A0" stroke-width="2.7" stroke-linecap="round" d="M-32 12c4 2 8 3 12 3m43-3 7-2"/>
+  </g>
+  <!-- Custom lowercase lettering drawn on a shared baseline. -->
+  <g transform="translate(147 26)" fill="none" stroke="#F4F1EB" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 10v46m0-16c0-9 6-16 15-16 8 0 13 6 13 15v17"/>
+    <ellipse cx="58" cy="40" rx="15" ry="16"/>
+    <path d="M89 14v31c0 8 4 12 11 12 2 0 4 0 6-1M81 25h23"/>
+    <ellipse cx="129" cy="40" rx="15" ry="16"/>
+    <path d="M144 10v46"/>
+    <ellipse cx="170" cy="40" rx="15" ry="16"/>
+    <ellipse cx="211" cy="40" rx="15" ry="16"/>
+    <path d="M226 25v32c0 11-6 17-17 17-5 0-10-1-13-4"/>
+    <g stroke="#F6B36E">
+      <ellipse cx="253" cy="40" rx="15" ry="16"/>
+      <path d="M268 10v46m13-31v31m0-17c0-9 5-15 12-15 8 0 12 5 12 14v18m0-17c0-9 5-15 12-15 8 0 12 5 12 14v18"/>
+    </g>
+  </g>
+</svg>
